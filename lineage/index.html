@@ -8712,18 +8712,23 @@
 
         // Convert captured pristine HTML into HTTPS-ready index.html pointing to static PNG files & manifest
         let deployHtml = PRISTINE_PAGE_HTML.replace(/<html[^>]*>/, '<html lang="zh-Hant">');
-        deployHtml = deployHtml.replace(
-          /<link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />]*>/,
-          '<link rel="manifest" href="./manifest.webmanifest" />\n  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />'
-        );
-        deployHtml = deployHtml.replace(
-          /<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon-precomposed.png" />]*>/,
-          '<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon-precomposed.png" />\n  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png" />'
-        );
+        if (!deployHtml.includes('manifest.webmanifest')) {
+          deployHtml = deployHtml.replace(
+            /<link rel="icon"[^>]*>/,
+            '<link rel="manifest" href="./manifest.webmanifest" />\n  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />'
+          );
+        } else {
+          deployHtml = deployHtml.replace(
+            /<link rel="icon"[^>]*>/,
+            '<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />'
+          );
+        }
+        if (!deployHtml.includes('apple-touch-icon-precomposed')) {
+          deployHtml = deployHtml.replace(
+            /<link rel="apple-touch-icon"[^>]*>/,
+            '<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />\n  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon-precomposed.png" />'
+          );
+        }
 
         const manifestJson = JSON.stringify({
           name: '天堂經典版《光與影》攻略圖鑑',
