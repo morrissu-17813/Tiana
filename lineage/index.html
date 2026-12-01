@@ -410,6 +410,88 @@
       padding-bottom: max(14px, env(safe-area-inset-bottom));
     }
 
+    .safe-top-header {
+      padding-top: env(safe-area-inset-top);
+      background-color: color-mix(in srgb, var(--background) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .safe-top-drawer {
+      padding-top: max(14px, calc(env(safe-area-inset-top) + 10px));
+    }
+
+    /* Subtle low-key utility icon button (blends quietly into header/footer without visual noise) */
+    .btn-utility-ghost {
+      background-color: transparent;
+      color: var(--muted-foreground);
+      border: 1px solid color-mix(in srgb, var(--foreground) 12%, var(--border));
+      transition: all 0.16s ease;
+    }
+
+    .btn-utility-ghost:hover {
+      background-color: color-mix(in srgb, var(--foreground) 6%, var(--card));
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--foreground) 28%, var(--border));
+    }
+
+    /* Desktop refined scrollbar for side-by-side map inspector & modals */
+    @media (min-width: 768px) {
+      .custom-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--muted-foreground) 40%, transparent) transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+        border-radius: 9999px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
+      }
+      #map-scroll-container.is-grabbable {
+        cursor: grab;
+      }
+      #map-scroll-container.is-grabbing {
+        cursor: grabbing;
+        user-select: none;
+      }
+    }
+
+    /* Mobile auto-compacting quick-search strip on scroll to maximize content viewport */
+    #quick-search-strip {
+      max-height: 44px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.22s ease, opacity 0.18s ease, margin-top 0.22s ease;
+    }
+
+    @media (max-width: 767px) {
+      header.header-compact #quick-search-strip {
+        max-height: 0;
+        opacity: 0;
+        margin-top: 0 !important;
+        pointer-events: none;
+      }
+    }
+
+    /* Clean disclosure chevron rotation for advanced tools */
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .details-chevron {
+      transform: rotate(180deg);
+    }
+
     /* Mini-map quick-tap pin chips (Mobile-first one-thumb switching) */
     .mini-pin-chip {
       background-color: rgba(30, 41, 59, 0.85);
@@ -472,7 +554,7 @@
 <body class="antialiased text-sm leading-relaxed">
   <div id="app" class="min-h-screen flex flex-col">
     <!-- Sticky Header & Omni-Search -->
-    <header class="sticky top-0 z-30 bg-[var(--background)] border-b border-[var(--border)]">
+    <header id="site-header" class="sticky top-0 z-30 safe-top-header border-b border-[var(--border)]">
       <div class="max-w-7xl mx-auto px-3 sm:px-6">
         <!-- Top Identity Row -->
         <div class="py-2 sm:py-3 flex items-center justify-between gap-2">
@@ -497,11 +579,16 @@
             <button
               id="btn-open-ios-export"
               type="button"
-              title="下載 iPhone Safari 桌面捷徑上架包與 Lineage 小圖"
-              class="btn-action-outline inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs cursor-pointer"
+              title="加入主畫面 / 跨裝置 App 模式與圖示"
+              aria-label="加入主畫面與 App 模式說明"
+              class="btn-utility-ghost inline-flex items-center justify-center w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg cursor-pointer"
             >
-              <span>📱</span>
-              <span class="hidden sm:inline">iPhone 捷徑包</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2.5"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                <line x1="12" y1="8" x2="12" y2="13"></line>
+                <line x1="9.5" y1="10.5" x2="14.5" y2="10.5"></line>
+              </svg>
             </button>
             <button
               id="btn-open-checklist"
@@ -518,7 +605,7 @@
         </div>
 
         <!-- Unified Omni-Search Bar -->
-        <div class="pb-2 sm:pb-2.5 space-y-1.5">
+        <div class="pb-2 sm:pb-2.5">
           <div class="relative flex items-center">
             <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
@@ -531,6 +618,7 @@
               placeholder="搜尋城鎮、眠龍洞、拉巴、怪物、祝武或材料..."
               class="w-full pl-10 pr-20 py-2 sm:py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-base sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] transition"
             />
+            <kbd id="search-kbd-hint" class="hidden md:inline-flex items-center px-1.5 py-0.5 absolute right-2.5 rounded border border-[var(--border)] text-[11px] font-mono text-[var(--muted-foreground)] pointer-events-none select-none">/</kbd>
             <button
               id="btn-clear-search"
               type="button"
@@ -540,8 +628,8 @@
             </button>
           </div>
 
-          <!-- Compact Quick Search Tags (smaller font) -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Compact Quick Search Tags (auto-compacts on mobile scroll) -->
+          <div id="quick-search-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 mt-1.5">
             <span class="quick-search-label text-[var(--muted-foreground)] shrink-0 mr-0.5 font-medium">熱門速查：</span>
             <button type="button" data-quick="拉斯塔巴德" class="quick-chip shrink-0 rounded-full transition cursor-pointer">拉斯塔巴德 / 四大軍王</button>
             <button type="button" data-quick="眠龍洞穴" class="quick-chip shrink-0 rounded-full transition cursor-pointer">眠龍洞穴 1-3F</button>
@@ -680,12 +768,12 @@
                     高階 BOSS
                   </span>
                 </div>
-                <span class="hidden lg:inline text-[var(--primary)] font-medium shrink-0">👆 點選任意區域、村莊或旗標即彈出小地圖</span>
+                <span class="hidden lg:inline text-[var(--primary)] font-medium shrink-0">🖱️ 按住可拖曳全圖・點選區域或旗標開小地圖</span>
               </div>
 
               <!-- Scrollable SVG Viewport -->
-              <div id="map-scroll-container" class="overflow-x-auto overflow-y-auto max-h-[52dvh] sm:max-h-[660px]">
-                <div id="map-zoom-stage" class="min-w-[740px] transition-all duration-150">
+              <div id="map-scroll-container" class="overflow-x-auto overflow-y-auto max-h-[52dvh] sm:max-h-[660px] custom-scrollbar is-grabbable">
+                <div id="map-zoom-stage" class="min-w-[660px] sm:min-w-[740px] transition-all duration-150">
                   <svg id="aden-world-svg" viewBox="0 0 960 640" class="w-full h-auto block" role="img" aria-label="天堂亞丁大陸光與影彩繪世界地圖">
                     <!-- Rendered dynamically by JS -->
                   </svg>
@@ -712,8 +800,8 @@
           </div>
 
           <!-- Right: Selected Flag / Town Inspector Panel -->
-          <aside class="lg:col-span-4 lg:sticky lg:top-40">
-            <div id="map-detail-panel" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5">
+          <aside class="lg:col-span-4 lg:sticky lg:top-[10.75rem]">
+            <div id="map-detail-panel" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 lg:max-h-[calc(100dvh-11.75rem)] lg:overflow-y-auto custom-scrollbar">
               <!-- Populated by JS -->
             </div>
           </aside>
@@ -864,9 +952,24 @@
 
     <!-- Footer Disclaimer (Extra bottom clearance on mobile for Fixed Bottom Nav) -->
     <footer class="border-t border-[var(--border)] mt-8 pt-4 pb-24 md:pb-6 px-4 sm:px-6 text-xs text-[var(--muted-foreground)]">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>天堂 Lineage 經典版《光與影》攻略圖鑑・彙整經典版與光與影版本核心機制、掉落與製作配方</span>
-        <span>※ 實際掉率與微調數值請以各伺服器現行官方公告為準</span>
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="space-y-0.5">
+          <div>天堂 Lineage 經典版《光與影》攻略圖鑑・彙整經典版與光與影版本核心機制、掉落與製作配方</div>
+          <div class="text-[11px] opacity-80">※ 實際掉率與微調數值請以各伺服器現行官方公告為準</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-footer-app-guide"
+            type="button"
+            class="btn-utility-ghost inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2.5"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <span>加到主畫面 / App 圖示</span>
+          </button>
+        </div>
       </div>
     </footer>
   </div>
@@ -928,7 +1031,7 @@
         </div>
         <button id="btn-close-craft-modal" type="button" class="btn-action-subtle px-3 py-1.5 rounded-lg text-xs cursor-pointer shrink-0">✕ 關閉</button>
       </div>
-      <div id="craft-detail-modal-body" class="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-6 safe-bottom-pad"></div>
+      <div id="craft-detail-modal-body" class="flex-1 overflow-y-auto overscroll-contain custom-scrollbar p-3.5 sm:p-6 safe-bottom-pad"></div>
     </div>
   </div>
 
@@ -940,47 +1043,101 @@
         <span id="minimap-modal-title" class="text-sm font-bold text-[var(--foreground)] truncate">區域／村莊地形小地圖・重要 NPC 位置</span>
         <button id="btn-close-minimap-modal" type="button" class="btn-action-subtle px-3 py-1.5 rounded-lg text-xs cursor-pointer shrink-0">✕ 關閉</button>
       </div>
-      <div id="minimap-modal-body" class="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-4 safe-bottom-pad"></div>
+      <div id="minimap-modal-body" class="flex-1 overflow-y-auto overscroll-contain custom-scrollbar p-3.5 sm:p-5 space-y-4 safe-bottom-pad"></div>
     </div>
   </div>
 
-  <!-- iPhone Safari Home Screen Shortcut & Download Package Modal -->
+  <!-- Cross-Device Home Screen App Mode & Icon Modal (Mobile + Desktop Adaptive) -->
   <div id="ios-export-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center drawer-backdrop p-0 sm:p-4">
     <div class="w-full sm:max-w-lg max-h-[90dvh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-[var(--background)] border border-[var(--border)] shadow-2xl overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2 bg-[var(--card)]"><div class="w-10 h-1 rounded-full bg-[var(--border)]"></div></div>
       <div class="px-4 sm:px-5 py-3 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between gap-3 shrink-0">
-        <span class="text-sm font-bold text-[var(--foreground)] truncate">📱 iPhone Safari 桌面捷徑與專屬小圖下載</span>
+        <span class="text-sm font-bold text-[var(--foreground)] truncate">加入主畫面・手機／電腦 App 模式</span>
         <button id="btn-close-ios-modal" type="button" class="btn-action-subtle px-3 py-1.5 rounded-lg text-xs cursor-pointer shrink-0">✕ 關閉</button>
       </div>
-      <div class="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 safe-bottom-pad text-xs">
-        <div class="flex items-center gap-3.5 p-3 rounded-xl surface-subtle border border-[var(--border)]">
-          <img id="ios-icon-preview" alt="Lineage iPhone 桌面小圖預覽" class="w-16 h-16 rounded-2xl border border-amber-400/50 shadow-md shrink-0 bg-[#07090f]" />
-          <div class="space-y-1 min-w-0">
-            <div class="text-sm font-bold text-[var(--foreground)]">天堂光與影（去 M 金色 Lineage 小圖）</div>
-            <div class="text-[var(--muted-foreground)] leading-relaxed">180×180 實心不透明蘋果標準規格，套上 iOS 原生圓角後即呈現完美 App 圖示。</div>
+      <div class="flex-1 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-5 space-y-3.5 safe-bottom-pad text-xs">
+        <!-- Standalone Active Banner (shown only when already running as installed App) -->
+        <div id="standalone-status-banner" class="hidden px-3 py-2 rounded-xl badge-success items-center gap-2 font-medium">
+          <span>✓</span>
+          <span>目前已透過主畫面 App 全螢幕模式開啟</span>
+        </div>
+
+        <!-- App Icon Identity Card + Quick Copy Link -->
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl surface-subtle border border-[var(--border)]">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="ios-icon-preview" alt="Lineage 桌面圖示預覽" class="w-14 h-14 rounded-2xl border border-amber-400/50 shadow-md shrink-0 bg-[#07090f]" />
+            <div class="space-y-0.5 min-w-0">
+              <div class="text-sm font-bold text-[var(--foreground)] truncate">天堂《光與影》攻略圖鑑</div>
+              <div class="text-[var(--muted-foreground)] leading-relaxed">內建無 M 金色 Lineage 圖示，支援手機與電腦獨立視窗開啟。</div>
+            </div>
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button id="btn-dl-ios-zip" type="button" class="btn-action-primary px-3.5 py-2.5 rounded-xl text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>📦 一鍵下載 Safari 上架包 (.zip)</span>
-          </button>
-          <button id="btn-dl-ios-icon" type="button" class="btn-action-outline px-3.5 py-2.5 rounded-xl text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>🖼️ 單獨下載 Lineage 小圖 (.png)</span>
+          <button id="btn-copy-page-url" type="button" class="btn-action-subtle px-2.5 py-1.5 rounded-lg text-xs shrink-0 cursor-pointer">
+            複製網址
           </button>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2 leading-relaxed">
-          <div class="font-bold text-[var(--foreground)]">📌 如何讓 iPhone 桌面顯示這個專屬小圖？</div>
+        <!-- Device Mode Switcher (Auto-selects Mobile on phones, Desktop on PC) -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <button type="button" data-guide-platform="mobile" class="py-1.5 px-2.5 rounded-lg text-xs transition cursor-pointer pill-active">
+            手機版（iOS / Android）
+          </button>
+          <button type="button" data-guide-platform="desktop" class="py-1.5 px-2.5 rounded-lg text-xs transition cursor-pointer pill-inactive">
+            電腦版（Chrome / Edge）
+          </button>
+        </div>
+
+        <!-- Mobile Guide Pane -->
+        <div id="guide-pane-mobile" class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5 leading-relaxed">
+          <div class="font-bold text-[var(--foreground)]">iPhone / iPad（Safari 瀏覽器）</div>
           <ol class="list-decimal list-inside space-y-1.5 text-[var(--muted-foreground)]">
-            <li><strong class="text-[var(--foreground)]">點上方「📦 一鍵下載 Safari 上架包 (.zip)」</strong>並解壓縮（內含 <code class="font-mono">index.html</code>、<code class="font-mono">apple-touch-icon.png</code> 等 5 檔）。</li>
-            <li>把解壓後的資料夾拖到免費靜態空間（如 <strong class="text-[var(--foreground)]">Netlify Drop</strong>、<strong class="text-[var(--foreground)]">GitHub Pages</strong> 或 <strong class="text-[var(--foreground)]">Cloudflare Pages</strong>），即可獲得專屬 <code class="font-mono">https://</code> 網址。</li>
-            <li>用 iPhone 的 <strong class="text-[var(--foreground)]">Safari</strong> 開啟該網址 → 點底部「<strong class="text-[var(--foreground)]">分享</strong>」→「<strong class="text-[var(--foreground)]">加入主畫面</strong>」，桌面就會顯示金色 <strong class="text-[var(--foreground)]">Lineage</strong> 圖示，並支援全螢幕開啟！</li>
+            <li>使用 <strong class="text-[var(--foreground)]">Safari</strong> 開啟本攻略頁，點擊底部工具列的「<strong class="text-[var(--foreground)]">分享</strong>」圖示。</li>
+            <li>往下滑動選單並點選「<strong class="text-[var(--foreground)]">加入主畫面</strong>」→ 右上角點「<strong class="text-[var(--foreground)]">新增</strong>」。</li>
+            <li>桌面即會出現專屬金色 <strong class="text-[var(--foreground)]">Lineage</strong> 圖示，點擊即可無網址列全螢幕查攻略！</li>
           </ol>
-          <div class="pt-1 text-[11px] text-[var(--muted-foreground)]">
-            ※ 若使用 iPhone 內建「捷徑」App 手動建立捷徑，亦可直接點上方「🖼️ 單獨下載 Lineage 小圖」存入相簿後選用。
+          <div class="pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">Android（Chrome）：</strong>點選右上角「⋮」選單 →「<strong class="text-[var(--foreground)]">安裝應用程式</strong>」或「<strong class="text-[var(--foreground)]">加到主畫面</strong>」即可。
           </div>
         </div>
+
+        <!-- Desktop Guide Pane -->
+        <div id="guide-pane-desktop" class="hidden p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3 leading-relaxed">
+          <div class="space-y-1.5">
+            <div class="font-bold text-[var(--foreground)]">Windows / Mac 獨立視窗模式</div>
+            <p class="text-[var(--muted-foreground)]">
+              雙欄寬螢幕設計支援左側瀏覽亞丁地圖、右側同步檢視小地圖與掉落。使用 Chrome 或 Edge 點擊網址列右側的「<strong class="text-[var(--foreground)]">安裝圖示</strong>」即可釘選至桌面或工作列，邊打怪邊雙開速查（按 <kbd class="px-1 py-0.5 rounded border border-[var(--border)] font-mono text-[11px]">/</kbd> 鍵可隨時秒搜）。
+            </p>
+          </div>
+          <button id="btn-pwa-install" type="button" class="hidden w-full btn-action-primary py-2 px-3 rounded-xl text-xs items-center justify-center gap-1.5 cursor-pointer">
+            <span>立即安裝為電腦版桌面應用程式</span>
+          </button>
+          <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
+            <span>想在手機上也加入主畫面？複製網址傳至手機開啟即可：</span>
+            <button id="btn-copy-page-url-desktop" type="button" class="btn-action-outline px-2.5 py-1 rounded-lg text-xs shrink-0 cursor-pointer">複製連結</button>
+          </div>
+        </div>
+
+        <!-- Quiet Collapsible Advanced Downloads (Icon PNG & Offline Deploy ZIP) -->
+        <details class="rounded-xl surface-subtle border border-[var(--border)] overflow-hidden">
+          <summary class="px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+            <span class="font-medium">進階檔案下載（單獨儲存 Lineage 圖示 .png ／ 離線靜態包 .zip）</span>
+            <svg class="details-chevron w-4 h-4 shrink-0 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="px-3.5 pb-3.5 pt-1 border-t border-[var(--border)] space-y-2">
+            <p class="text-[11px] text-[var(--muted-foreground)]">
+              若想在 iOS「捷徑」App 手動換圖示，或下載完整靜態網站包自行備份部署，可使用以下工具：
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="btn-dl-ios-icon" type="button" class="btn-action-subtle px-3 py-2 rounded-lg text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>下載 Lineage 圖示 (.png)</span>
+              </button>
+              <button id="btn-dl-ios-zip" type="button" class="btn-action-subtle px-3 py-2 rounded-lg text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>下載離線靜態包 (.zip)</span>
+              </button>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -988,7 +1145,7 @@
   <!-- Personal Favorites (我的最愛：材料、裝備、打寶點) Drawer -->
   <div id="checklist-drawer" class="fixed inset-0 z-50 hidden justify-end drawer-backdrop">
     <div class="w-full max-w-lg h-full bg-[var(--background)] border-l border-[var(--border)] flex flex-col shadow-2xl">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between bg-[var(--card)]">
+      <div class="px-4 sm:px-5 pb-3.5 safe-top-drawer border-b border-[var(--border)] flex items-center justify-between bg-[var(--card)]">
         <div class="flex items-center gap-2">
           <svg class="w-5 h-5 text-[#e11d48] shrink-0" viewBox="0 0 24 24" fill="currentColor">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -6929,6 +7086,7 @@
       // Bind clickable region zones & biome tags -> open Region Mini-Map POPUP
       svg.querySelectorAll('[data-region-biome]').forEach((el) => {
         const pickRegion = () => {
+          if (window.__mapWasDragged) return;
           openRegionPopup(el.dataset.regionBiome, el.dataset.regionPrimary || null);
         };
         el.addEventListener('click', pickRegion);
@@ -6943,10 +7101,15 @@
       // Bind clickable map pins (towns, hunting flags, dungeons, BOSS) -> select AND PopUp location mini-map & info
       svg.querySelectorAll('[data-map-node]').forEach((el) => {
         const pickNode = (e) => {
+          if (window.__mapWasDragged) return;
           if (e) e.stopPropagation();
           const id = el.dataset.mapNode;
           selectMapNode(id, { pushHistory: true, resetFilters: false });
-          openMinimapModal(id);
+          if (TOWN_MINIMAPS[id]) {
+            openMinimapModal(id);
+          } else if (window.innerWidth < 1024) {
+            document.getElementById('map-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
         };
         el.addEventListener('click', pickNode);
         el.addEventListener('keydown', (e) => {
@@ -8420,7 +8583,12 @@
     function renderAll() {
       const searchInput = document.getElementById('global-search');
       const clearBtn = document.getElementById('btn-clear-search');
-      clearBtn.classList.toggle('hidden', !state.search.trim());
+      const kbdHint = document.getElementById('search-kbd-hint');
+      const hasQuery = Boolean(state.search.trim());
+      clearBtn.classList.toggle('hidden', !hasQuery);
+      if (kbdHint) {
+        kbdHint.classList.toggle('md:inline-flex', !hasQuery);
+      }
 
       renderTabs();
       updateTabCounts();
@@ -8555,27 +8723,185 @@
     document.getElementById('btn-close-checklist-bottom').addEventListener('click', closeChecklistDrawer);
 
     const scrollTopBtn = document.getElementById('btn-scroll-top');
+    const siteHeader = document.getElementById('site-header');
+    let lastScrollY = window.scrollY;
+
     window.addEventListener('scroll', () => {
-      const show = window.scrollY > 360;
+      const y = window.scrollY;
+      const show = y > 360;
       scrollTopBtn.classList.toggle('hidden', !show);
       scrollTopBtn.classList.toggle('inline-flex', show);
+
+      // Smoothly compact quick-search chip strip on mobile downward scroll, expand on upward scroll or near top
+      if (siteHeader) {
+        const isSearchFocused = document.activeElement === searchInput;
+        if (y < 28 || isSearchFocused || y < lastScrollY - 14) {
+          siteHeader.classList.remove('header-compact');
+        } else if (y > 76 && y > lastScrollY + 6) {
+          siteHeader.classList.add('header-compact');
+        }
+      }
+      lastScrollY = y;
     }, { passive: true });
+
+    searchInput.addEventListener('focus', () => {
+      siteHeader?.classList.remove('header-compact');
+    });
+
     scrollTopBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+    // Desktop Mouse Drag-to-Pan on World Map Viewport
+    (function setupDesktopMapDragPan() {
+      const mapScroller = document.getElementById('map-scroll-container');
+      if (!mapScroller) return;
+      let isDown = false;
+      let startX = 0;
+      let startY = 0;
+      let scrollStartLeft = 0;
+      let scrollStartTop = 0;
+
+      mapScroller.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isDown = true;
+        window.__mapWasDragged = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        scrollStartLeft = mapScroller.scrollLeft;
+        scrollStartTop = mapScroller.scrollTop;
+        mapScroller.classList.add('is-grabbing');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          window.__mapWasDragged = true;
+        }
+        if (window.__mapWasDragged) {
+          e.preventDefault();
+          mapScroller.scrollLeft = scrollStartLeft - dx;
+          mapScroller.scrollTop = scrollStartTop - dy;
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDown) return;
+        isDown = false;
+        mapScroller.classList.remove('is-grabbing');
+        if (window.__mapWasDragged) {
+          setTimeout(() => { window.__mapWasDragged = false; }, 60);
+        }
+      });
+    })();
+
     // =========================================================================
-    // IN-PAGE IPHONE SAFARI DEPLOY ZIP & ICON EXPORTER (Pure JS PKZIP + CRC32)
+    // CROSS-DEVICE HOME SCREEN APP MODE & ICON EXPORTER (Pure JS PKZIP + CRC32)
     // =========================================================================
+    let deferredPwaPrompt = null;
+    let guidePlatformInitialized = false;
+
+    function isStandaloneApp() {
+      return Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function syncStandaloneHeaderState() {
+      const standalone = isStandaloneApp();
+      const headerBtn = document.getElementById('btn-open-ios-export');
+      const statusBanner = document.getElementById('standalone-status-banner');
+      if (headerBtn) {
+        headerBtn.classList.toggle('hidden', standalone);
+        headerBtn.classList.toggle('inline-flex', !standalone);
+      }
+      if (statusBanner) {
+        statusBanner.classList.toggle('hidden', !standalone);
+        statusBanner.classList.toggle('flex', standalone);
+      }
+    }
+
+    function setGuidePlatform(platform) {
+      document.querySelectorAll('[data-guide-platform]').forEach((btn) => {
+        const active = btn.dataset.guidePlatform === platform;
+        btn.classList.toggle('pill-active', active);
+        btn.classList.toggle('pill-inactive', !active);
+      });
+      document.getElementById('guide-pane-mobile')?.classList.toggle('hidden', platform !== 'mobile');
+      document.getElementById('guide-pane-desktop')?.classList.toggle('hidden', platform !== 'desktop');
+    }
+
+    document.querySelectorAll('[data-guide-platform]').forEach((btn) => {
+      btn.addEventListener('click', () => setGuidePlatform(btn.dataset.guidePlatform));
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const pwaBtn = document.getElementById('btn-pwa-install');
+      if (pwaBtn) {
+        pwaBtn.classList.remove('hidden');
+        pwaBtn.classList.add('inline-flex');
+      }
+    });
+
+    document.getElementById('btn-pwa-install')?.addEventListener('click', async () => {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      const choice = await deferredPwaPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('已開始安裝桌面應用程式');
+      }
+      deferredPwaPrompt = null;
+      const pwaBtn = document.getElementById('btn-pwa-install');
+      if (pwaBtn) {
+        pwaBtn.classList.add('hidden');
+        pwaBtn.classList.remove('inline-flex');
+      }
+    });
+
+    function copyCurrentPageUrl() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('已複製本頁網址，可貼到手機或電腦瀏覽器開啟');
+        }).catch(() => {
+          showToast('網址：' + url);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('已複製本頁網址，可貼到手機或電腦瀏覽器開啟');
+      }
+    }
+
+    document.getElementById('btn-copy-page-url')?.addEventListener('click', copyCurrentPageUrl);
+    document.getElementById('btn-copy-page-url-desktop')?.addEventListener('click', copyCurrentPageUrl);
+
     function openIosExportModal() {
       const touchHref = document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') || '';
       const preview = document.getElementById('ios-icon-preview');
       if (preview && touchHref) preview.src = touchHref;
+      syncStandaloneHeaderState();
+      if (!guidePlatformInitialized) {
+        const preferMobile = window.matchMedia && window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+        setGuidePlatform(preferMobile ? 'mobile' : 'desktop');
+        guidePlatformInitialized = true;
+      }
       const modal = document.getElementById('ios-export-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       syncBodyScrollLock();
     }
+
+    syncStandaloneHeaderState();
 
     function closeIosExportModal() {
       const modal = document.getElementById('ios-export-modal');
@@ -8682,6 +9008,7 @@
     }
 
     document.getElementById('btn-open-ios-export').addEventListener('click', openIosExportModal);
+    document.getElementById('btn-footer-app-guide')?.addEventListener('click', openIosExportModal);
     document.getElementById('btn-close-ios-modal').addEventListener('click', closeIosExportModal);
     document.getElementById('ios-export-modal').addEventListener('click', (e) => {
       if (e.target.id === 'ios-export-modal') closeIosExportModal();
