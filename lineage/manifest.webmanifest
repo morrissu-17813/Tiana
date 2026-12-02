@@ -1,6 +1,6 @@
 {
-  "name": "天堂經典版《光與影》攻略圖鑑",
-  "short_name": "天堂光與影",
+  "name": "天堂《光與影》",
+  "short_name": "天堂《光與影》",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
